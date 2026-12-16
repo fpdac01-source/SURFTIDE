@@ -23,6 +23,19 @@ const state = {
 // DOM Elements
 const $ = (id) => document.getElementById(id);
 
+// Puente con la app Android (APK). No existe cuando se abre como web/PWA.
+const native = window.SurfTideAndroid || null;
+
+function syncNativeSpot() {
+  if (!native) return;
+  try { native.saveSpot(state.lat, state.lon, state.spotName || '', state.source !== 'MANUAL'); } catch {}
+}
+
+function syncNativeUnits() {
+  if (!native) return;
+  try { native.saveUnits(state.units.height, state.units.wind, state.units.temp); } catch {}
+}
+
 function showToast(msg) {
   const el = $('toast');
   el.textContent = msg;
@@ -286,6 +299,7 @@ async function fetchMarineAndWeather(lat, lon) {
 
   state.marineData = marineData;
   state.weatherData = weatherData;
+  syncNativeSpot();
 
   localStorage.setItem(
     'sp_last_cache',
@@ -591,18 +605,21 @@ function initEvents() {
   $('unit-height').addEventListener('change', (e) => {
     state.units.height = e.target.value;
     localStorage.setItem('sp_unit_height', e.target.value);
+    syncNativeUnits();
     renderAll();
   });
 
   $('unit-wind').addEventListener('change', (e) => {
     state.units.wind = e.target.value;
     localStorage.setItem('sp_unit_wind', e.target.value);
+    syncNativeUnits();
     renderAll();
   });
 
   $('unit-temp').addEventListener('change', (e) => {
     state.units.temp = e.target.value;
     localStorage.setItem('sp_unit_temp', e.target.value);
+    syncNativeUnits();
     renderAll();
   });
 
@@ -632,14 +649,37 @@ function initEvents() {
 }
 
 // Register Service Worker for Offline Mobile Installation
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !native) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
 
+// Dentro del APK: la tarjeta de "Instalar" pasa a ser "Añadir widget"
+function setupNativeWidgetCard() {
+  if (!native) return;
+  const card = document.querySelector('.install-guide');
+  if (!card) return;
+  card.innerHTML = `
+    <h3 class="guide-title">📲 Widget en tu pantalla de inicio</h3>
+    <div class="guide-step">
+      <span class="step-badge">Widget</span>
+      <p>Muestra mareas, oleaje, viento y tiempo de donde estés. Se actualiza solo cada 30 minutos; pulsa <strong>↻</strong> en el widget para refrescarlo al momento.</p>
+    </div>
+    <div class="guide-step">
+      <span class="step-badge">Manual</span>
+      <p>Mantén pulsado un hueco de la pantalla de inicio → <strong>Widgets</strong> → <strong>SurfTide</strong>.</p>
+    </div>
+    <button id="btn-add-widget" class="btn-primary full-width">Añadir widget a la pantalla</button>`;
+  $('btn-add-widget').addEventListener('click', () => native.pinWidget());
+  const navLabel = document.querySelector('[data-tab="tab-settings"] span');
+  if (navLabel) navLabel.textContent = 'Widget / Ajustes';
+}
+
 // Boot
 initEvents();
+setupNativeWidgetCard();
+syncNativeUnits();
 const cached = localStorage.getItem('sp_last_cache');
 if (cached) {
   try {

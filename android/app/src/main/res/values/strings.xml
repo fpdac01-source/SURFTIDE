@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">SurfTide</string>
+    <string name="widget_name">SurfTide · Mareas y mar</string>
+    <string name="widget_description">Mareas, oleaje, viento y tiempo donde estés</string>
+    <string name="widget_loading">Cargando condiciones…</string>
+</resources>

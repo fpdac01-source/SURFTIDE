@@ -16,3 +16,28 @@ Aplicación web progresiva (PWA) instalable directamente en **iOS (Safari)** y *
 3. Abre la URL en el navegador de tu teléfono:
    - **iPhone (Safari):** Pulsa *Compartir* → *Añadir a pantalla de inicio*.
    - **Android (Chrome):** Pulsa el botón *Instalar* dentro de la propia app o en el menú `⋮` → *Instalar aplicación*.
+
+## App Android (APK) + Widget de pantalla de inicio
+
+La carpeta `android/` contiene una app Android nativa que empaqueta esta misma web (se copia automáticamente en cada compilación) y añade un **widget** para la pantalla de inicio con:
+
+- 📍 Tu ubicación actual (GPS) o el spot que tengas elegido en la app
+- 🌙 Marea: altura actual, si sube o baja, próximas pleamar/bajamar y curva de las próximas horas (nivel del mar de Open-Meteo; si no hay dato en ese punto se usa el modelo armónico de la app, marcado como "est.")
+- 🌊 Olas: altura, periodo, dirección y swell
+- 💨 Viento: velocidad, dirección, rachas y si es offshore / cross / onshore
+- ☀️ Tiempo y temperatura del aire y del agua
+
+El widget se actualiza solo cada ~30 minutos y con el botón ↻. Las unidades (m/ft, kt/km/h, °C/°F) se toman de los ajustes de la app.
+
+### Descargar el APK
+Cada push compila el APK con GitHub Actions (workflow **Build Android APK**):
+- En la pestaña **Actions** → la última ejecución → artefacto `SurfTide-apk`.
+- En cada push a `main` también se publica en **Releases** (`SurfTide.apk`), cómodo para descargar desde el móvil.
+
+En el móvil: abre el APK y permite "instalar apps de fuentes desconocidas". Luego mantén pulsada la pantalla de inicio → **Widgets** → **SurfTide**, o usa el botón *Añadir widget* en la pestaña *Widget / Ajustes* de la app.
+
+### Compilar en local
+Con Android Studio o el SDK de Android instalado: `cd android && ./gradlew assembleRelease`.
+
+### Firma
+Por defecto se firma con `android/app/debug.keystore` (clave de depuración incluida a propósito para que cada versión se instale encima de la anterior). Para firmar con tu propia clave añade los secretos `SURFTIDE_KEYSTORE_BASE64`, `SURFTIDE_KEYSTORE_PASSWORD`, `SURFTIDE_KEY_ALIAS` y `SURFTIDE_KEY_PASSWORD` en el repositorio.
