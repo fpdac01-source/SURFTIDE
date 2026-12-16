@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b2346"/>
+      <stop offset="0.28" stop-color="#2a5d8a"/>
+      <stop offset="0.43" stop-color="#d99a74"/>
+      <stop offset="0.5" stop-color="#ffd59c"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.47" r="0.35">
+      <stop offset="0" stop-color="#fff3d1" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#ffd59a" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#f3a46b" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#f3a46b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6f8f"/>
+      <stop offset="0.35" stop-color="#0f4766"/>
+      <stop offset="1" stop-color="#04182b"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2b0" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="waveFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fd3d8"/>
+      <stop offset="0.35" stop-color="#1b8fa8"/>
+      <stop offset="0.75" stop-color="#0b4f73"/>
+      <stop offset="1" stop-color="#062a45"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9fbff"/>
+      <stop offset="1" stop-color="#7fdbe6" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e5b7d"/>
+      <stop offset="1" stop-color="#021220"/>
+    </linearGradient>
+    <filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="spray" x="-20%" y="-50%" width="140%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="22"/>
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="ripples" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.09" numOctaves="3" seed="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -0.75"/>
+    </filter>
+  </defs>
+
+  <!-- Cielo al amanecer -->
+  <rect width="800" height="400" fill="url(#sky)"/>
+  <rect width="800" height="400" fill="url(#sun)"/>
+  <circle cx="576" cy="186" r="22" fill="#fff6dc"/>
+  <!-- Nubes suaves -->
+  <g fill="#f8d2ae" opacity="0.35" filter="url(#blur6)"><animateTransform attributeName="transform" type="translate" values="0 0;40 0;0 0" dur="40s" repeatCount="indefinite"/>
+    <ellipse cx="160" cy="120" rx="140" ry="14"/>
+    <ellipse cx="420" cy="150" rx="120" ry="9"/>
+    <ellipse cx="690" cy="110" rx="110" ry="10"/>
+  </g>
+
+  <!-- Mar abierto -->
+  <rect y="200" width="800" height="200" fill="url(#sea)"/>
+  <rect y="200" width="800" height="200" filter="url(#ripples)" opacity="0.18"/>
+  <!-- Reflejo del sol -->
+  <path d="M556 200 L596 200 L640 400 L512 400 Z" fill="url(#glint)" opacity="0.55" filter="url(#blur2)"><animate attributeName="opacity" values="0.4;0.7;0.45;0.6;0.4" dur="4s" repeatCount="indefinite"/></path>
+  <!-- Línea de horizonte -->
+  <rect y="199" width="800" height="2" fill="#ffe7c2" opacity="0.5"/>
+
+  <!-- Swell lejano -->
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;-30 2;0 0" dur="9s" repeatCount="indefinite"/>
+  <path d="M0 238 C80 228 160 232 240 238 S400 246 480 236 S640 226 800 236 S880 236 880 236 L880 260 L0 260 Z" fill="#0f4a68" opacity="0.55"/>
+  <path d="M0 258 C100 246 200 252 300 258 S500 266 600 252 S740 244 800 252 S880 252 880 252 L880 280 L0 280 Z" fill="#0b3f5c" opacity="0.6"/>
+
+  </g>
+  <!-- Ola rompiendo -->
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;-8 -4;0 0" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+  <path d="M0 300 C120 290 210 286 300 270 C370 256 420 220 470 214 C520 208 560 224 580 250 C600 276 620 300 680 306 C730 310 770 308 820 306 L820 400 L0 400 Z" fill="url(#waveFace)"/>
+  <!-- Cara de la ola con brillos -->
+  <path d="M300 270 C360 258 410 236 460 226" fill="none" stroke="#9ff0f5" stroke-width="2" opacity="0.5"/>
+  <path d="M250 290 C330 280 400 262 450 244" fill="none" stroke="#7fe0ea" stroke-width="1.5" opacity="0.35"/>
+  <path d="M470 232 C510 226 548 236 572 262 C560 270 540 276 512 276 C490 270 476 254 470 232 Z" fill="#052c46" opacity="0.55"/>
+  <!-- Labio y espuma -->
+  <path d="M440 222 C470 206 520 202 552 218 C574 230 586 250 590 270 C570 252 548 242 520 240 C496 238 470 234 440 222 Z" fill="url(#lip)" opacity="0.9"/>
+  <g filter="url(#spray)" fill="#f3fdff"><animate attributeName="opacity" values="0.85;1;0.85" dur="2.5s" repeatCount="indefinite"/>
+    <path d="M562 238 C585 256 600 284 630 298 C650 306 676 306 700 302 C690 314 660 320 630 314 C598 306 578 280 562 238 Z" opacity="0.95"/>
+    <ellipse cx="660" cy="300" rx="40" ry="9" opacity="0.8"/>
+    <ellipse cx="545" cy="214" rx="38" ry="10" opacity="0.8"/>
+    <ellipse cx="600" cy="262" rx="26" ry="14" opacity="0.7"/>
+  </g>
+  <g fill="#ffffff" opacity="0.35" filter="url(#blur6)">
+    <ellipse cx="560" cy="205" rx="60" ry="16"/>
+    <ellipse cx="640" cy="285" rx="70" ry="18"/>
+  </g>
+
+  </g>
+  <!-- Agua en primer plano -->
+  <g><animateTransform attributeName="transform" type="translate" values="0 0;-20 3;0 0" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
+  <path d="M0 340 C120 330 220 348 340 340 S560 326 680 338 S770 346 800 342 L880 342 L880 400 L0 400 Z" fill="url(#near)"/>
+  <path d="M0 340 C120 330 220 348 340 340 S560 326 680 338 S770 346 800 342" fill="none" stroke="#bff4ff" stroke-width="1.6" opacity="0.4"/>
+  <rect y="330" width="800" height="70" filter="url(#ripples)" opacity="0.12"/>
+  </g>
+</svg>

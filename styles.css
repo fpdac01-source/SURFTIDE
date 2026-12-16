@@ -854,3 +854,168 @@ html, body {
   z-index: 50;
   white-space: nowrap;
 }
+
+/* =========================================================
+   Pantalla única: el parte principal cabe entero en el móvil
+   sin tener que hacer scroll (las demás pestañas sí hacen scroll).
+   ========================================================= */
+.top-bar { padding: calc(6px + var(--safe-top)) 12px 6px; }
+.brand-logo { width: 30px; height: 30px; border-radius: 8px; }
+.brand-logo svg { width: 18px; height: 18px; }
+.brand-sub { display: none; }
+.btn-icon { width: 32px; height: 32px; }
+
+.location-bar {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+}
+.location-info { flex: 1; min-width: 0; }
+.location-badge { font-size: 0.56rem; margin-bottom: 0; }
+.spot-title { font-size: 1rem; }
+.spot-meta { font-size: 0.62rem; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-selector-wrap { flex: 0 0 42%; }
+.spot-select { padding: 7px 8px; font-size: 0.75rem; }
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+}
+.tab-panel { gap: 8px; }
+#tab-dashboard.active { flex: 1; min-height: 0; }
+
+/* La barra inferior forma parte del flujo: el contenido usa exactamente el hueco libre */
+.bottom-nav {
+  position: static;
+  transform: none;
+  padding: 4px 6px calc(4px + var(--safe-bottom));
+}
+.nav-item { gap: 2px; font-size: 0.62rem; padding: 2px 0; }
+.nav-item svg { width: 19px; height: 19px; }
+
+#tab-dashboard .card { padding: 9px 11px; border-radius: 14px; }
+
+/* Oleaje */
+.hero-top { margin-bottom: 6px; align-items: center; }
+.rating-row { margin-top: 2px; gap: 6px; }
+.stars { font-size: 0.9rem; }
+.rating-badge { font-size: 0.58rem; padding: 2px 6px; }
+.energy-pill { padding: 3px 8px; border-radius: 9px; }
+.energy-val { font-size: 0.8rem; }
+.hero-metrics { padding: 6px 0; gap: 4px; }
+.metric-divider { height: 34px; }
+.metric-label { font-size: 0.56rem; margin-bottom: 2px; }
+.metric-huge { font-size: 1.5rem; }
+.metric-sub { font-size: 0.6rem; margin-top: 2px; }
+.compass-ring { width: 28px; height: 28px; }
+.compass-arrow { font-size: 0.8rem; }
+.swell-components { margin-top: 6px; flex-direction: row; gap: 8px; }
+.component-row { flex: 1; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0.66rem; }
+.comp-tag { font-size: 0.56rem; }
+
+/* Marea: la gráfica se estira para ocupar el espacio que sobre */
+.tide-card { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tide-card .card-header { margin-bottom: 4px; align-items: center; }
+.tide-card .card-title { display: none; }
+.tide-now-box { display: flex; align-items: baseline; gap: 6px; }
+.tide-now-val { font-size: 1.05rem; }
+.tide-trend { font-size: 0.58rem; }
+.tide-card .tide-chart-container { flex: 1; min-height: 56px; height: auto; margin-bottom: 6px; }
+.tide-card .tide-events-grid { gap: 4px; }
+.tide-card .tide-event-pill { padding: 3px 2px; border-radius: 8px; }
+.tide-card .tide-event-type { font-size: 0.54rem; }
+.tide-card .tide-event-time { font-size: 0.76rem; margin: 0; }
+.tide-card .tide-event-h { font-size: 0.6rem; }
+
+/* Viento y tiempo */
+#tab-dashboard .grid-2 { gap: 8px; }
+.card-header-mini { margin-bottom: 2px; }
+.wind-main, .weather-main { margin: 2px 0 4px; }
+.val-lg { font-size: 1.3rem; }
+.weather-emoji { font-size: 1rem; }
+.v-sep { height: 26px; }
+.card-foot { font-size: 0.62rem; padding-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#tab-dashboard .telemetry-strip { padding: 6px 8px; gap: 4px; }
+.tele-lbl { font-size: 0.54rem; margin-bottom: 1px; }
+.tele-val { font-size: 0.76rem; }
+
+/* Pantallas bajitas: se quitan los detalles menos importantes */
+@media (max-height: 680px) {
+  .energy-pill, .swell-components, .card-foot { display: none; }
+  .location-badge { display: none; }
+}
+
+/* =========================================================
+   Aspecto visual: escena de mar animada, iconos animados y cristal
+   ========================================================= */
+.app-shell {
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(14, 116, 144, 0.35) 0%, transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(2, 132, 199, 0.18) 0%, transparent 60%),
+    var(--bg-deep);
+}
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(4, 16, 30, 0.55) 0%, rgba(4, 16, 30, 0.12) 40%, rgba(4, 16, 30, 0.7) 100%),
+    url("./img/ocean-hero.svg") center 55% / cover no-repeat;
+  border-color: rgba(125, 230, 255, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.hero-card .metric-huge,
+.hero-card .metric-label,
+.hero-card .metric-sub,
+.hero-card .card-kicker { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); }
+.hero-card .hero-metrics { border-color: rgba(255, 255, 255, 0.14); }
+.hero-card .energy-pill { background: rgba(4, 16, 30, 0.55); backdrop-filter: blur(6px); }
+
+#tab-dashboard .card:not(.hero-card) {
+  background: linear-gradient(160deg, rgba(20, 52, 84, 0.78) 0%, rgba(8, 24, 42, 0.86) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Brújula del swell con halo */
+.compass-ring { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.5); animation: ringGlow 3s ease-in-out infinite; }
+@keyframes ringGlow {
+  50% { box-shadow: 0 0 12px 2px rgba(0, 229, 255, 0.45); }
+}
+
+/* Logo con ola en movimiento */
+.brand-logo svg path:first-child { animation: logoWave 3s ease-in-out infinite; }
+@keyframes logoWave { 50% { transform: translateX(-1.5px); } }
+
+/* Iconos del tiempo */
+.weather-emoji { display: inline-flex; width: 30px; height: 30px; }
+.wx-icon { width: 100%; height: 100%; overflow: visible; }
+.wx-rays { transform-origin: 24px 24px; animation: wxSpin 14s linear infinite; }
+.wx-cloud { animation: wxDrift 5s ease-in-out infinite; }
+.wx-rain line, .wx-rain circle { animation: wxFall 1.1s linear infinite; }
+.wx-rain :nth-child(2) { animation-delay: 0.35s; }
+.wx-rain :nth-child(3) { animation-delay: 0.7s; }
+.wx-bolt { animation: wxFlash 2.4s steps(1) infinite; }
+.wx-fog { animation: wxDrift 4s ease-in-out infinite; }
+@keyframes wxSpin { to { transform: rotate(360deg); } }
+@keyframes wxDrift { 50% { transform: translateX(2px); } }
+@keyframes wxFall { 0% { transform: translateY(-3px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
+@keyframes wxFlash { 0%, 70% { opacity: 1; } 75% { opacity: 0.2; } 80% { opacity: 1; } 85% { opacity: 0.3; } }
+
+/* Flecha de viento con pequeño balanceo */
+.wind-dir-icon { filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.55)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}
+
+/* Textos de cabecera en una sola línea */
+.location-badge, .tide-card .card-kicker, .tide-now-val, .tide-trend { white-space: nowrap; }
+.location-badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: flex; }
+.tide-card .card-header > div:first-child { min-width: 0; overflow: hidden; }
+.tide-card .card-kicker { overflow: hidden; text-overflow: ellipsis; }
+.tide-card .card-header { gap: 8px; }
+.status-dot { flex-shrink: 0; }

@@ -146,6 +146,35 @@ function weatherCodeToEmoji(code) {
   return '⛈️';
 }
 
+// Iconos del tiempo animados (SVG) en lugar de emojis
+function weatherIconSVG(code) {
+  const sun = `<g class="wx-sun"><circle cx="24" cy="24" r="9" fill="url(#wxSun)"/>
+    <g class="wx-rays" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round">
+      ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="24" y1="7" x2="24" y2="11" transform="rotate(${a} 24 24)"/>`).join('')}
+    </g></g>`;
+  const cloud = (x = 0, y = 0, fill = 'url(#wxCloud)') =>
+    `<path class="wx-cloud" transform="translate(${x} ${y})" d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 7.5 7.5 0 0 0-1 18z" fill="${fill}"/>`;
+  const drops = `<g class="wx-rain" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round">
+      <line x1="18" y1="40" x2="16" y2="45"/><line x1="25" y1="40" x2="23" y2="45"/><line x1="32" y1="40" x2="30" y2="45"/></g>`;
+  const flakes = `<g class="wx-rain" fill="#e0f2fe"><circle cx="17" cy="43" r="1.8"/><circle cx="25" cy="44" r="1.8"/><circle cx="33" cy="43" r="1.8"/></g>`;
+  const bolt = `<path class="wx-bolt" d="M26 36l-5 8h4l-2 7 7-10h-4l2-5z" fill="#facc15"/>`;
+  const fog = `<g stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" class="wx-fog"><line x1="10" y1="40" x2="38" y2="40"/><line x1="14" y1="45" x2="34" y2="45"/></g>`;
+  let body;
+  if (code === 0) body = sun;
+  else if (code <= 3) body = `<g transform="translate(-6 -6) scale(0.85)">${sun}</g>${cloud(2, 0)}`;
+  else if (code <= 48) body = `${cloud(0, -4)}${fog}`;
+  else if (code <= 67) body = `${cloud(0, -4, 'url(#wxCloudDark)')}${drops}`;
+  else if (code <= 77) body = `${cloud(0, -4)}${flakes}`;
+  else if (code <= 82) body = `<g transform="translate(-6 -6) scale(0.85)">${sun}</g>${cloud(2, -4)}${drops}`;
+  else body = `${cloud(0, -6, 'url(#wxCloudDark)')}${bolt}`;
+  return `<svg class="wx-icon" viewBox="0 0 48 52" aria-hidden="true">
+    <defs>
+      <radialGradient id="wxSun" cx="0.4" cy="0.35"><stop offset="0" stop-color="#fff7cc"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+      <linearGradient id="wxCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      <linearGradient id="wxCloudDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+    </defs>${body}</svg>`;
+}
+
 // Astronomical Harmonic Tide Model calibrated by coordinates & lunar phase
 function computeTideSeries(lat, lon, targetDate = new Date()) {
   const dayStart = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0);
@@ -223,10 +252,15 @@ function formatMinutesToHHMM(totalMin) {
 
 function renderTideSVG(tideObj) {
   const svg = $('tide-svg');
-  const w = 600;
-  const h = 175;
-  const padTop = 24;
-  const padBottom = 26;
+  // La gráfica se dibuja al tamaño real del hueco (sin deformar los textos)
+  const box = svg.getBoundingClientRect();
+  const w = Math.round(box.width) || 600;
+  const h = Math.round(box.height) || 175;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  state.lastTide = tideObj;
+  const padTop = 20;
+  const padBottom = 18;
 
   const heights = tideObj.points.map((p) => p.height);
   const minH = Math.min(...heights) * 0.85;
@@ -255,7 +289,7 @@ function renderTideSVG(tideObj) {
     .map((ex) => {
       const cx = toX(ex.minutes).toFixed(1);
       const cy = toY(ex.height).toFixed(1);
-      const labelY = ex.kind === 'high' ? Math.max(14, Number(cy) - 8) : Math.min(h - 30, Number(cy) + 15);
+      const labelY = ex.kind === 'high' ? Math.max(14, Number(cy) - 8) : Math.min(h - 20, Number(cy) + 15);
       return `
         <circle cx="${cx}" cy="${cy}" r="4" fill="#050f1a" stroke="#00e5ff" stroke-width="2" />
         <text x="${cx}" y="${labelY}" fill="#8fb3d4" font-size="11" font-weight="700" text-anchor="middle">
@@ -268,21 +302,32 @@ function renderTideSVG(tideObj) {
   svg.innerHTML = `
     <defs>
       <linearGradient id="tideGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.42" />
+        <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.42">
+          <animate attributeName="stop-opacity" values="0.32;0.5;0.32" dur="4s" repeatCount="indefinite" />
+        </stop>
         <stop offset="100%" stop-color="#0284c7" stop-opacity="0.03" />
+      </linearGradient>
+      <linearGradient id="tideLine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="50%" stop-color="#00e5ff" />
+        <stop offset="100%" stop-color="#5eead4" />
       </linearGradient>
     </defs>
     <line x1="0" y1="${h - padBottom}" x2="${w}" y2="${h - padBottom}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
     <path d="${areaD}" fill="url(#tideGrad)" />
-    <path d="${pathD}" fill="none" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" />
+    <path d="${pathD}" fill="none" stroke="url(#tideLine)" stroke-width="3" stroke-linecap="round" />
     ${markers}
     <line x1="${nowX}" y1="8" x2="${nowX}" y2="${h - padBottom}" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3" />
+    <circle cx="${nowX}" cy="${nowY}" r="6" fill="none" stroke="#34d399" stroke-width="2">
+      <animate attributeName="r" values="6;16" dur="1.8s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite" />
+    </circle>
     <circle cx="${nowX}" cy="${nowY}" r="6" fill="#34d399" stroke="#050f1a" stroke-width="2" />
-    <text x="12" y="166" fill="#5a7d9e" font-size="10" font-weight="700">00:00</text>
-    <text x="150" y="166" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="middle">06:00</text>
-    <text x="300" y="166" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="middle">12:00</text>
-    <text x="450" y="166" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="middle">18:00</text>
-    <text x="588" y="166" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="end">23:59</text>
+    <text x="4" y="${h - 4}" fill="#5a7d9e" font-size="10" font-weight="700">00:00</text>
+    <text x="${w * 0.25}" y="${h - 4}" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="middle">06:00</text>
+    <text x="${w * 0.5}" y="${h - 4}" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="middle">12:00</text>
+    <text x="${w * 0.75}" y="${h - 4}" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="middle">18:00</text>
+    <text x="${w - 4}" y="${h - 4}" fill="#5a7d9e" font-size="10" font-weight="700" text-anchor="end">24:00</text>
   `;
 }
 
@@ -389,7 +434,7 @@ function renderAll() {
     $('wind-gusts').textContent = `Rachas: ${fmtWind(w.wind_gusts_10m ?? windSpd)} ${windUnitLabel()}`;
 
     // Weather & Water card
-    $('weather-icon').textContent = weatherCodeToEmoji(w.weather_code ?? 0);
+    $('weather-icon').innerHTML = weatherIconSVG(w.weather_code ?? 0);
     $('air-temp').textContent = fmtTemp(w.temperature_2m);
     const waterC = m.sea_surface_temperature ?? (w.temperature_2m - 2.5);
     $('water-temp').textContent = fmtTemp(waterC);
@@ -675,6 +720,8 @@ function setupNativeWidgetCard() {
   const navLabel = document.querySelector('[data-tab="tab-settings"] span');
   if (navLabel) navLabel.textContent = 'Widget / Ajustes';
 }
+
+window.addEventListener('resize', () => { if (state.lastTide) renderTideSVG(state.lastTide); });
 
 // Boot
 initEvents();

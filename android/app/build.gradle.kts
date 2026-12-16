@@ -10,7 +10,7 @@ val generatedWebAssets = layout.buildDirectory.dir("generated/webassets")
 
 val copyWebApp by tasks.registering(Copy::class) {
     from(webRoot) {
-        include("index.html", "app.js", "styles.css", "manifest.json", "icons/**")
+        include("index.html", "app.js", "styles.css", "manifest.json", "icons/**", "img/**")
     }
     into(generatedWebAssets.map { it.dir("www") })
 }

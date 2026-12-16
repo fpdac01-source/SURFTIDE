@@ -1,11 +1,12 @@
-const CACHE_NAME = 'swellpro-v1.0.0';
+const CACHE_NAME = 'swellpro-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './img/ocean-hero.svg'
 ];
 
 self.addEventListener('install', (event) => {
