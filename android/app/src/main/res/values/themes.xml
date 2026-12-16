@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SurfTide" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:statusBarColor">#061423</item>
+        <item name="android:navigationBarColor">#061423</item>
+    </style>
+</resources>
