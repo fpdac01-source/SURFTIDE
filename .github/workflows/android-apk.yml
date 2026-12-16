@@ -13,15 +13,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
+      # El runner ubuntu-latest ya trae el SDK de Android (ANDROID_HOME).
       - uses: gradle/actions/setup-gradle@v4
 
       # Firma opcional de release: si existen los secretos se usa tu propia clave,
