@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         applicationId = "com.surftide.app"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
@@ -35,6 +35,9 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
         // Firma de release opcional, a partir de secretos de GitHub.
         val ksPath = System.getenv("SURFTIDE_KEYSTORE")
@@ -44,6 +47,9 @@ android {
                 storePassword = System.getenv("SURFTIDE_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("SURFTIDE_KEY_ALIAS")
                 keyPassword = System.getenv("SURFTIDE_KEY_PASSWORD")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -60,6 +66,8 @@ android {
     }
 
     compileOptions {
+        // java.time en Android 7 (API 24-25)
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -71,6 +79,7 @@ android {
 tasks.named("preBuild") { dependsOn(copyWebApp) }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
