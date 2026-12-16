@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
@@ -121,14 +122,15 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun canPinWidget(): Boolean =
-            AppWidgetManager.getInstance(this@MainActivity).isRequestPinAppWidgetSupported
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                AppWidgetManager.getInstance(this@MainActivity).isRequestPinAppWidgetSupported
 
         /** Muestra el diálogo del sistema para añadir el widget a la pantalla de inicio. */
         @JavascriptInterface
         fun pinWidget() {
             runOnUiThread {
                 val mgr = AppWidgetManager.getInstance(this@MainActivity)
-                if (mgr.isRequestPinAppWidgetSupported) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mgr.isRequestPinAppWidgetSupported) {
                     mgr.requestPinAppWidget(ComponentName(this@MainActivity, SurfWidgetProvider::class.java), null, null)
                 } else {
                     Toast.makeText(
