@@ -1019,3 +1019,92 @@ html, body {
 .tide-card .card-kicker { overflow: hidden; text-overflow: ellipsis; }
 .tide-card .card-header { gap: 8px; }
 .status-dot { flex-shrink: 0; }
+
+/* =========================================================
+   Panel de previsión 7 días (tabla tipo previsión de surf/viento)
+   ========================================================= */
+#tab-forecast.active { flex: 1; min-height: 0; gap: 6px; }
+#tab-forecast .section-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#tab-forecast .panel-title { font-size: 1rem; white-space: nowrap; }
+#tab-forecast .panel-sub { font-size: 0.62rem; text-align: right; }
+#tab-forecast .day-pills { gap: 5px; padding-bottom: 0; }
+#tab-forecast .day-pill { padding: 5px 9px; font-size: 0.68rem; border-radius: 9px; }
+#hourly-list { flex: 1; min-height: 0; display: flex; }
+
+.fc-scroll {
+  flex: 1;
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: linear-gradient(160deg, rgba(20, 52, 84, 0.78) 0%, rgba(8, 24, 42, 0.9) 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.fc-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  height: 100%;
+}
+.fc-table th, .fc-table td {
+  text-align: center;
+  padding: 0 2px;
+  min-width: 34px;
+  height: 27px;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.fc-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 62px;
+  padding: 0 6px;
+  text-align: left;
+  font-size: 0.6rem;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  background: #0b1f35;
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: 4px 0 8px rgba(0, 0, 0, 0.25);
+}
+.fc-table tbody th small { display: block; font-size: 0.52rem; color: var(--text-muted); font-weight: 600; }
+.fc-days th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 24px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--cyan);
+  background: #0a1c31;
+  text-align: left;
+  padding-left: 6px;
+}
+.fc-days th:first-child { left: 0; z-index: 3; }
+.fc-table .day-start { border-left: 2px solid rgba(0, 229, 255, 0.35); }
+.fc-table td.night { background-color: rgba(0, 0, 0, 0.22); }
+.fc-table td.fc-color { border-bottom-color: rgba(0, 0, 0, 0.25); }
+.fc-table td.fc-color.night { filter: brightness(0.78); }
+.fc-hour { color: var(--text-secondary); font-size: 0.62rem; }
+.fc-arrow { width: 16px; height: 16px; display: block; margin: 0 auto; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5)); }
+.fc-wx .wx-icon { width: 22px; height: 22px; display: block; margin: 0 auto; }
+.fc-wx .wx-icon * { animation: none !important; }
+.fc-rain { color: #38bdf8; }
+.fc-tide { color: #bae6fd; font-size: 0.64rem; }
+.fc-tide i { font-style: normal; font-size: 0.5rem; margin-left: 1px; }
+.fc-tide i.up { color: #34d399; }
+.fc-tide i.down { color: #fbbf24; }
+.fc-stars { font-size: 0.55rem; letter-spacing: -1px; }
+.fc-stars.s1 { color: #64748b; }
+.fc-stars.s2 { color: #94a3b8; }
+.fc-stars.s3 { color: #fbbf24; }
+.fc-stars.s4 { color: #34d399; }
+.fc-stars.s5 { color: #00e5ff; }
+@media (max-height: 680px) {
+  .fc-table th, .fc-table td { height: 23px; }
+  #tab-forecast .panel-sub { display: none; }
+}

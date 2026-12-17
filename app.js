@@ -147,12 +147,14 @@ function weatherCodeToEmoji(code) {
 }
 
 // Iconos del tiempo animados (SVG) en lugar de emojis
+let wxIconSeq = 0;
 function weatherIconSVG(code) {
-  const sun = `<g class="wx-sun"><circle cx="24" cy="24" r="9" fill="url(#wxSun)"/>
+  const u = `wx${++wxIconSeq}`; // ids únicos: los degradados fallan si se repiten en pestañas ocultas
+  const sun = `<g class="wx-sun"><circle cx="24" cy="24" r="9" fill="url(#${u}Sun)"/>
     <g class="wx-rays" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round">
       ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="24" y1="7" x2="24" y2="11" transform="rotate(${a} 24 24)"/>`).join('')}
     </g></g>`;
-  const cloud = (x = 0, y = 0, fill = 'url(#wxCloud)') =>
+  const cloud = (x = 0, y = 0, fill = `url(#${u}Cloud)`) =>
     `<path class="wx-cloud" transform="translate(${x} ${y})" d="M14 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 7.5 7.5 0 0 0-1 18z" fill="${fill}"/>`;
   const drops = `<g class="wx-rain" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round">
       <line x1="18" y1="40" x2="16" y2="45"/><line x1="25" y1="40" x2="23" y2="45"/><line x1="32" y1="40" x2="30" y2="45"/></g>`;
@@ -163,15 +165,15 @@ function weatherIconSVG(code) {
   if (code === 0) body = sun;
   else if (code <= 3) body = `<g transform="translate(-6 -6) scale(0.85)">${sun}</g>${cloud(2, 0)}`;
   else if (code <= 48) body = `${cloud(0, -4)}${fog}`;
-  else if (code <= 67) body = `${cloud(0, -4, 'url(#wxCloudDark)')}${drops}`;
+  else if (code <= 67) body = `${cloud(0, -4, `url(#${u}CloudDark)`)}${drops}`;
   else if (code <= 77) body = `${cloud(0, -4)}${flakes}`;
   else if (code <= 82) body = `<g transform="translate(-6 -6) scale(0.85)">${sun}</g>${cloud(2, -4)}${drops}`;
-  else body = `${cloud(0, -6, 'url(#wxCloudDark)')}${bolt}`;
+  else body = `${cloud(0, -6, `url(#${u}CloudDark)`)}${bolt}`;
   return `<svg class="wx-icon" viewBox="0 0 48 52" aria-hidden="true">
     <defs>
-      <radialGradient id="wxSun" cx="0.4" cy="0.35"><stop offset="0" stop-color="#fff7cc"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
-      <linearGradient id="wxCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
-      <linearGradient id="wxCloudDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+      <radialGradient id="${u}Sun" cx="0.4" cy="0.35"><stop offset="0" stop-color="#fff7cc"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+      <linearGradient id="${u}Cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+      <linearGradient id="${u}CloudDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>
     </defs>${body}</svg>`;
 }
 
@@ -333,8 +335,8 @@ function renderTideSVG(tideObj) {
 
 // Fetch real Marine + Weather telemetry from Open-Meteo
 async function fetchMarineAndWeather(lat, lon) {
-  const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,wave_direction,wave_period,wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period&timezone=auto`;
-  const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto`;
+  const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,wave_direction,wave_period,wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,sea_level_height_msl&forecast_days=7&timezone=auto`;
+  const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation&daily=sunrise,sunset&forecast_days=7&timezone=auto`;
 
   const [mRes, wRes] = await Promise.all([fetch(marineUrl), fetch(weatherUrl)]);
   if (!mRes.ok || !wRes.ok) throw new Error('Error de red en API marina');
@@ -481,67 +483,197 @@ function renderAll() {
   renderForecastTab();
 }
 
-function renderForecastTab() {
-  const mHourly = state.marineData?.hourly;
-  const wHourly = state.weatherData?.hourly;
-  if (!mHourly || !wHourly) return;
+// ---------- Panel de previsión 7 días (estilo tabla de surf/viento) ----------
+// Escalas de color: [valor, color]. Se interpola entre puntos.
+const SCALE_WAVE = [[0, '#13314f'], [0.5, '#1767a0'], [1, '#0ea5a4'], [1.5, '#22c55e'], [2.2, '#eab308'], [3, '#f97316'], [4.5, '#ef4444'], [6, '#a21caf']];
+const SCALE_PERIOD = [[4, '#13314f'], [7, '#1767a0'], [10, '#0ea5a4'], [13, '#22c55e'], [16, '#a3e635'], [19, '#eab308']];
+const SCALE_WIND = [[0, '#13314f'], [5, '#155e95'], [9, '#0ea5e9'], [13, '#22c55e'], [17, '#eab308'], [22, '#f97316'], [28, '#ef4444'], [36, '#a21caf']];
+const SCALE_TEMP = [[0, '#1e40af'], [10, '#0ea5e9'], [17, '#14b8a6'], [23, '#eab308'], [30, '#f97316'], [38, '#ef4444']];
 
-  const days = [];
-  for (let d = 0; d < 7; d++) {
-    const dt = new Date();
-    dt.setDate(dt.getDate() + d);
-    const label =
-      d === 0
-        ? 'Hoy'
-        : d === 1
-        ? 'Mañana'
-        : dt.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' });
-    days.push(label);
+function scaleColor(scale, v) {
+  if (v == null || isNaN(v)) return 'transparent';
+  if (v <= scale[0][0]) return scale[0][1];
+  for (let i = 1; i < scale.length; i++) {
+    if (v <= scale[i][0]) {
+      const [v0, c0] = scale[i - 1];
+      const [v1, c1] = scale[i];
+      const t = (v - v0) / (v1 - v0);
+      const a = parseInt(c0.slice(1), 16), b = parseInt(c1.slice(1), 16);
+      const mix = (sh) => Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
+      return `rgb(${mix(16)},${mix(8)},${mix(0)})`;
+    }
   }
+  return scale[scale.length - 1][1];
+}
 
-  $('day-pills').innerHTML = days
-    .map(
-      (lbl, idx) =>
-        `<button class="day-pill ${idx === state.selectedDayIndex ? 'active' : ''}" data-day="${idx}">${lbl}</button>`
-    )
-    .join('');
+function textOn(bg) {
+  const m = bg.match(/\d+/g);
+  if (!m && bg.startsWith('#')) {
+    const n = parseInt(bg.slice(1), 16);
+    return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) > 150 ? '#04121f' : '#fff';
+  }
+  if (!m) return '#fff';
+  return m[0] * 0.299 + m[1] * 0.587 + m[2] * 0.114 > 150 ? '#04121f' : '#fff';
+}
 
-  document.querySelectorAll('.day-pill').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.selectedDayIndex = Number(btn.dataset.day);
-      renderForecastTab();
-    });
+// Flecha que indica hacia dónde va (viento/olas vienen DE la dirección dada)
+function dirArrow(deg, color = 'currentColor') {
+  if (deg == null) return '';
+  return `<svg class="fc-arrow" viewBox="0 0 24 24" style="transform:rotate(${(deg + 180) % 360}deg)"><path d="M12 3l6 16-6-4-6 4z" fill="${color}"/></svg>`;
+}
+
+function renderForecastTab() {
+  const mH = state.marineData?.hourly;
+  const wH = state.weatherData?.hourly;
+  if (!mH || !wH) return;
+
+  const times = wH.time;
+  const mIndex = new Map(mH.time.map((t, i) => [t, i]));
+  const sun = state.weatherData?.daily;
+  const nowKey = new Date();
+  const firstDay = times[0].slice(0, 10);
+
+  // Columnas cada 3 h desde la franja actual hasta 7 días
+  const nowSlot = Math.floor(nowKey.getHours() / 3) * 3;
+  const cols = [];
+  for (let i = 0; i < times.length; i++) {
+    const [d, hm] = times[i].split('T');
+    const h = Number(hm.slice(0, 2));
+    if (h % 3 !== 0) continue;
+    if (d === firstDay && h < nowSlot) continue;
+    cols.push({ i, d, h, mi: mIndex.get(times[i]) });
+  }
+  if (!cols.length) return;
+  state.selectedDayIndex = 0;
+
+  // Marea: nivel del mar del modelo marino si existe; si no, el motor armónico local
+  const tideCache = {};
+  const tideAt = (c) => {
+    const lvl = c.mi != null ? mH.sea_level_height_msl?.[c.mi] : null;
+    if (lvl != null) {
+      const prev = mH.sea_level_height_msl?.[c.mi - 1];
+      const next = mH.sea_level_height_msl?.[c.mi + 1];
+      return { h: lvl, rising: next != null ? next >= lvl : prev != null ? lvl >= prev : null };
+    }
+    if (!tideCache[c.d]) tideCache[c.d] = computeTideSeries(state.lat, state.lon, new Date(`${c.d}T12:00`));
+    const pts = tideCache[c.d].points;
+    const k = Math.min(pts.length - 2, (c.h * 60) / 15);
+    return { h: pts[k].height, rising: pts[k + 1].height >= pts[k].height };
+  };
+
+  const isNight = (c) => {
+    const di = sun?.time?.indexOf(c.d);
+    if (di == null || di < 0) return c.h < 7 || c.h > 19;
+    const sr = Number(sun.sunrise[di].slice(11, 13));
+    const ss = Number(sun.sunset[di].slice(11, 13));
+    return c.h + 1.5 < sr || c.h > ss;
+  };
+
+  // Cabecera por días
+  const dayGroups = [];
+  cols.forEach((c, idx) => {
+    const last = dayGroups[dayGroups.length - 1];
+    if (last && last.d === c.d) last.n++;
+    else dayGroups.push({ d: c.d, n: 1, first: idx });
+  });
+  const dayLabel = (d, k) => {
+    const dt = new Date(`${d}T12:00`);
+    const wd = dt.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+    return `${k === 0 ? 'Hoy' : wd.charAt(0).toUpperCase() + wd.slice(1)} ${dt.getDate()}`;
+  };
+
+  const cell = (c, html, extra = '', style = '') =>
+    `<td class="${isNight(c) ? 'night ' : ''}${c.h === 0 ? 'day-start ' : ''}${extra}" style="${style}">${html}</td>`;
+  const colored = (c, v, scale, txt) => {
+    const bg = scaleColor(scale, v);
+    return cell(c, txt, 'fc-color', `background:${bg};color:${textOn(bg)}`);
+  };
+
+  const hU = heightUnitLabel();
+  const wU = windUnitLabel();
+  const rows = [];
+  const row = (label, unit, fn, cls = '') =>
+    rows.push(`<tr class="${cls}"><th>${label}${unit ? `<small>${unit}</small>` : ''}</th>${cols.map(fn).join('')}</tr>`);
+
+  row('Hora', '', (c) => cell(c, String(c.h).padStart(2, '0'), 'fc-hour'));
+  row('Olas', hU, (c) => {
+    const v = c.mi != null ? mH.wave_height[c.mi] : null;
+    return colored(c, v, SCALE_WAVE, v == null ? '–' : fmtHeight(v));
+  });
+  row('Periodo', 's', (c) => {
+    const v = c.mi != null ? mH.wave_period[c.mi] : null;
+    return colored(c, v, SCALE_PERIOD, v == null ? '–' : Math.round(v));
+  });
+  row('Dir. olas', '', (c) => cell(c, dirArrow(c.mi != null ? mH.wave_direction[c.mi] : null, '#7dd3fc'), 'fc-dir'));
+  row('Viento', wU, (c) => {
+    const kmh = wH.wind_speed_10m[c.i];
+    return colored(c, kmh / 1.852, SCALE_WIND, fmtWind(kmh));
+  });
+  row('Rachas', wU, (c) => {
+    const kmh = wH.wind_gusts_10m?.[c.i];
+    return colored(c, kmh != null ? kmh / 1.852 : null, SCALE_WIND, kmh == null ? '–' : fmtWind(kmh));
+  });
+  row('Dir. viento', '', (c) => {
+    const wd = wH.wind_direction_10m[c.i];
+    const swd = c.mi != null ? mH.wave_direction[c.mi] : null;
+    const rel = getWindRelation(wd, swd ?? wd, wH.wind_speed_10m[c.i]);
+    const col = rel.cls === 'offshore' ? '#34d399' : rel.cls === 'cross' ? '#fbbf24' : '#fb7185';
+    return cell(c, dirArrow(wd, col), 'fc-dir');
+  });
+  row('Tiempo', '', (c) => cell(c, weatherIconSVG(wH.weather_code[c.i] ?? 0), 'fc-wx'));
+  row('Lluvia', 'mm', (c) => {
+    const p = wH.precipitation?.[c.i];
+    return cell(c, p ? (p < 1 ? p.toFixed(1) : Math.round(p)) : '', p > 0 ? 'fc-rain' : '');
+  });
+  row('Temp.', tempUnitLabel(), (c) => {
+    const t = wH.temperature_2m[c.i];
+    return colored(c, t, SCALE_TEMP, fmtTemp(t));
+  });
+  row('Marea', 'm', (c) => {
+    const t = tideAt(c);
+    const arrow = t.rising == null ? '' : t.rising ? '<i class="up">▲</i>' : '<i class="down">▼</i>';
+    return cell(c, `${t.h.toFixed(1)}${arrow}`, 'fc-tide');
+  });
+  row('Surf', '', (c) => {
+    const v = c.mi != null ? mH.wave_height[c.mi] : null;
+    if (v == null) return cell(c, '');
+    const r = evaluateSurfCondition(v, mH.wave_period[c.mi] ?? 8, wH.wind_speed_10m[c.i], wH.wind_direction_10m[c.i], mH.wave_direction[c.mi] ?? 0);
+    return cell(c, `<span class="fc-stars s${r.stars}">${'★'.repeat(r.stars)}</span>`, 'fc-rate');
   });
 
-  const startIdx = state.selectedDayIndex * 24;
-  let rowsHtml = '';
-  for (let h = 0; h < 24; h += 3) {
-    const i = startIdx + h;
-    if (i >= mHourly.time.length) break;
-    const timeStr = mHourly.time[i].split('T')[1];
-    const wh = mHourly.wave_height[i] ?? 0;
-    const wp = mHourly.wave_period[i] ?? 8;
-    const wd = mHourly.wave_direction[i] ?? 0;
-    const ws = wHourly.wind_speed_10m[i] ?? 0;
-    const wdir = wHourly.wind_direction_10m[i] ?? 0;
-    const rating = evaluateSurfCondition(wh, wp, ws, wdir, wd);
+  const head = `<tr class="fc-days"><th></th>${dayGroups
+    .map((g, k) => `<th colspan="${g.n}" class="day-start" data-first="${g.first}">${dayLabel(g.d, k)}</th>`)
+    .join('')}</tr>`;
 
-    rowsHtml += `
-      <div class="hour-row">
-        <div class="hour-time">${timeStr}</div>
-        <div class="hour-swell">
-          ${fmtHeight(wh)} ${heightUnitLabel()} @ ${Math.round(wp)}s
-          <small>Swell ${degToCompass(wd)} (${Math.round(wd)}°)</small>
-        </div>
-        <div class="hour-wind">
-          💨 ${fmtWind(ws)} ${windUnitLabel()}
-          <div style="font-size:0.68rem;color:var(--text-secondary)">${degToCompass(wdir)}</div>
-        </div>
-        <div class="hour-rating">${'★'.repeat(rating.stars)}</div>
-      </div>
-    `;
-  }
-  $('hourly-list').innerHTML = rowsHtml;
+  $('hourly-list').innerHTML = `<div class="fc-scroll" id="fc-scroll"><table class="fc-table"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>`;
+
+  // Botones de día: saltan a ese día dentro de la tabla
+  $('day-pills').innerHTML = dayGroups
+    .map((g, k) => `<button class="day-pill ${k === state.selectedDayIndex ? 'active' : ''}" data-k="${k}">${dayLabel(g.d, k)}</button>`)
+    .join('');
+  const scroller = $('fc-scroll');
+  const firstCellOf = (k) => scroller.querySelector(`tbody tr td:nth-of-type(${dayGroups[k].first + 1})`);
+  document.querySelectorAll('.day-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = Number(btn.dataset.k);
+      state.selectedDayIndex = k;
+      document.querySelectorAll('.day-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      const td = firstCellOf(k);
+      const labelW = scroller.querySelector('tbody th').offsetWidth;
+      if (td) scroller.scrollTo({ left: td.offsetLeft - labelW, behavior: 'smooth' });
+    });
+  });
+  // Al desplazar a mano, se marca el día visible
+  scroller.addEventListener('scroll', () => {
+    const labelW = scroller.querySelector('tbody th').offsetWidth;
+    const x = scroller.scrollLeft + labelW + 4;
+    let k = 0;
+    dayGroups.forEach((g, idx) => { const td = firstCellOf(idx); if (td && td.offsetLeft <= x) k = idx; });
+    if (k !== state.selectedDayIndex) {
+      state.selectedDayIndex = k;
+      document.querySelectorAll('.day-pill').forEach((b) => b.classList.toggle('active', Number(b.dataset.k) === k));
+    }
+  }, { passive: true });
 }
 
 function renderMultiDayTides() {
